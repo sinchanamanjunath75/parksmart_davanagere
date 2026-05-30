@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Parksmart Davanagere</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <div class="logo-circle">P</div>
+                <span style="font-weight: 800; font-size: 1.2rem;">Parksmart</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchTab('slots')">
+                    <i class="fas fa-parking"></i>
+                    <span>Find Slots</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('myBookings')">
+                    <i class="fas fa-list"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('payments')">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('profile')">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('about')">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+            <a href="/logout" class="nav-item" style="margin-top: auto; color: var(--danger);">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header-top">
+                <div class="welcome-msg">
+                    <p style="color: var(--text-muted);">Hello, {{ user.username }} 👋</p>
+                    <h1>Parksmart Davanagere</h1>
+                </div>
+                <div class="user-pill glass" style="padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">{{ user.username[0]|upper }}</div>
+                    <span>{{ user.username }}</span>
+                </div>
+            </div>
+
+            <!-- SLOTS SECTION -->
+            <div id="slotsSection" class="tab-section">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="statTotalLocs">0</div>
+                        <div class="stat-label">Total Localities</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="statAvailSlots" style="color: var(--success);">0</div>
+                        <div class="stat-label">Available Now</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="statBookedSlots" style="color: var(--danger);">0</div>
+                        <div class="stat-label">Booked Slots</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="statMyBookings" style="color: var(--primary);">0</div>
+                        <div class="stat-label">My Active</div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="controls-row">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="localitySearch" class="search-input" placeholder="Search localities in Davanagere (e.g. PJ Extension)...">
+                    </div>
+                    <div class="zone-filters">
+                        <button class="filter-chip active" onclick="setZone('All')">All</button>
+                        <button class="filter-chip" onclick="setZone('North')">North</button>
+                        <button class="filter-chip" onclick="setZone('South')">South</button>
+                        <button class="filter-chip" onclick="setZone('East')">East</button>
+                        <button class="filter-chip" onclick="setZone('West')">West</button>
+                    </div>
+                    <div class="vehicle-toggle">
+                        <button class="toggle-btn vehicle-btn active" onclick="toggleVehicle('Car')"><i class="fas fa-car"></i> Car</button>
+                        <button class="toggle-btn vehicle-btn" onclick="toggleVehicle('Bike')"><i class="fas fa-motorcycle"></i> Bike</button>
+                    </div>
+                </div>
+
+                <!-- Locations Grid -->
+                <div id="locationsGrid" class="locations-grid">
+                    <!-- Dynamic Content -->
+                    <div class="empty-state">
+                        <i class="fas fa-search-location"></i>
+                        <h2>Search or select a zone to find parking slots</h2>
+                        <p>Enter a locality name or pick a zone from the filters above.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MY BOOKINGS SECTION -->
+            <div id="myBookingsSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">My Booking History</h2>
+                <div class="glass table-container" style="padding: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Slot</th>
+                                <th>Vehicle No</th>
+                                <th>Duration</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date/Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAYMENTS SECTION -->
+            <div id="paymentsSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">Payment History</h2>
+                <div class="glass table-container" style="padding: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Booking Ref</th>
+                                <th>Amount</th>
+                                <th>UPI Ref</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PROFILE SECTION -->
+            <div id="profileSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">My Profile</h2>
+                <div class="glass" style="max-width: 600px; padding: 40px;">
+                    <div style="display: flex; align-items: center; gap: 25px; margin-bottom: 30px;">
+                        <div style="width: 100px; height: 100px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800;">{{ user.username[0]|upper }}</div>
+                        <div>
+                            <h2 style="margin: 0;">{{ user.username }}</h2>
+                            <p style="color: var(--text-muted);">Joined on {{ user.created_at.strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="text" class="form-input" value="{{ user.email }}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" class="form-input" value="{{ user.phone }}">
+                    </div>
+                    <button class="btn-primary" onclick="alert('Profile updated!')">Update Profile</button>
+                </div>
+            </div>
+
+            <!-- ABOUT SECTION -->
+            <div id="aboutSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">About Parksmart Davanagere</h2>
+                <div class="glass" style="padding: 40px; line-height: 1.6;">
+                    <h3>The Smart Parking Solution for the Manchester of Karnataka</h3>
+                    <p style="margin: 20px 0;">Parksmart Davanagere is a state-of-the-art parking management system designed to alleviate the parking woes in Davanagere city. With real-time slot availability and seamless UPI payments, we ensure you spend less time searching and more time doing what matters.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                        <div class="stat-card" style="background: rgba(255,255,255,0.03);">
+                            <i class="fas fa-shield-alt" style="font-size: 2rem; color: var(--primary); margin-bottom: 10px;"></i>
+                            <h4>Secure Payments</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Verified UPI transactions with instant confirmation.</p>
+                        </div>
+                        <div class="stat-card" style="background: rgba(255,255,255,0.03);">
+                            <i class="fas fa-clock" style="font-size: 2rem; color: var(--success); margin-bottom: 10px;"></i>
+                            <h4>Real-time Updates</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Live slot status across 30+ locations in the city.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-content glass">
+            <span class="close-modal" onclick="closeModal('bookingModal')">&times;</span>
+            <h2 style="margin-bottom: 10px;">Book Parking Slot</h2>
+            <p id="bookingSlotInfo" style="color: var(--primary); font-weight: 700; margin-bottom: 25px;"></p>
+            
+            <div class="form-group">
+                <label>Vehicle Number</label>
+                <input type="text" id="vehicleNumber" class="form-input" placeholder="KA17AB1234" maxlength="10">
+            </div>
+            
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between;">
+                    <label>Duration</label>
+                    <span id="durationDisplay" style="color: var(--primary); font-weight: 700;">1 hr(s)</span>
+                </div>
+                <input type="range" id="bookingDuration" min="1" max="24" value="1" style="width: 100%; margin-top: 10px;" oninput="updatePriceDisplay()">
+            </div>
+
+            <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Total Payable Amount:</span>
+                    <span id="totalPriceDisplay" style="font-size: 1.5rem; font-weight: 800; color: var(--success);">Rs. 40</span>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="handleBooking()">Proceed to Pay</button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content glass" style="max-width: 400px; text-align: center;">
+            <div id="paymentBody">
+                <h2 style="margin-bottom: 20px;">UPI Payment</h2>
+                <div style="background: white; color: black; padding: 20px; border-radius: 12px; display: inline-block; margin-bottom: 20px;">
+                    <i class="fas fa-qrcode" style="font-size: 8rem;"></i>
+                    <p style="font-weight: 700; margin-top: 10px;">parksmart@upi</p>
+                </div>
+                <p style="margin-bottom: 10px;">Amount to Pay: <b id="payAmount" style="color: var(--success);"></b></p>
+                <div class="form-group">
+                    <input type="password" id="upiPin" class="form-input" placeholder="Enter 4-digit PIN" maxlength="4" style="text-align: center; font-size: 1.5rem; letter-spacing: 10px;">
+                </div>
+                <button class="btn-primary" onclick="processPayment()">Pay Now</button>
+            </div>
+
+            <!-- Loader -->
+            <div id="paymentLoader" style="display: none; padding: 40px 0;">
+                <div class="spinner"></div>
+                <p>Processing Transaction...</p>
+            </div>
+
+            <!-- Success Screen -->
+            <div id="successScreen" style="display: none; padding: 20px 0;">
+                <div class="success-checkmark">
+                    <div class="check-icon">
+                        <svg width="80" height="80">
+                            <circle class="checkmark_circle" cx="40" cy="40" r="38" />
+                            <path class="checkmark_check" d="M20 42l15 15 28-28" />
+                        </svg>
+                    </div>
+                </div>
+                <h2 style="color: var(--success);">Booking Successful!</h2>
+                <p style="margin: 10px 0; color: var(--text-muted);">A confirmation has been sent to your phone.</p>
+                <div style="padding: 15px; background: rgba(34,197,94,0.1); border-radius: 10px; margin-top: 20px;">
+                    Booking Reference: <b id="successRef">...</b>
+                </div>
+            </div>
+        </div>
+        <!-- Confetti Canvas -->
+        <canvas id="confettiCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 2100;"></canvas>
+    </div>
+
+    <script src="/static/script.js"></script>
+    <script>
+        // Inline helper to pass user data if needed
+        const CURRENT_USER = {
+            id: {{ user.id }},
+            username: "{{ user.username }}"
+        };
+    </script>
+</body>
+</html>

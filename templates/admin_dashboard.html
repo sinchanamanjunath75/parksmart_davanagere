@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Parksmart Davanagere</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <div class="logo-circle" style="background: var(--secondary);">A</div>
+                <span style="font-weight: 800; font-size: 1.2rem;">Admin Panel</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchTab('adminDashboard')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('adminBookings')">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>All Bookings</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('adminCancellations')">
+                    <i class="fas fa-undo-alt"></i>
+                    <span>Cancellations</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('adminUsers')">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('adminPayments')">
+                    <i class="fas fa-receipt"></i>
+                    <span>Payments</span>
+                </a>
+            </nav>
+            <a href="/logout" class="nav-item" style="margin-top: auto; color: var(--danger);">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header-top">
+                <div class="welcome-msg">
+                    <p style="color: var(--text-muted);">Welcome back, Administrator</p>
+                    <h1>Management Hub</h1>
+                </div>
+                <div class="admin-badge glass" style="padding: 10px 20px; border-radius: 30px; border-color: var(--secondary);">
+                    <i class="fas fa-user-shield" style="color: var(--secondary);"></i>
+                    <span style="margin-left: 10px; font-weight: 600;">System Admin</span>
+                </div>
+            </div>
+
+            <!-- DASHBOARD OVERVIEW -->
+            <div id="adminDashboardSection" class="tab-section">
+                <!-- Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="adminOccupancy">0</div>
+                        <div class="stat-label">Occupancy %</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="adminAvailable" style="color: var(--success);">0</div>
+                        <div class="stat-label">Available Slots</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="adminEarnings" style="color: var(--warning);">0</div>
+                        <div class="stat-label">Today's Revenue (Rs)</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-value" id="adminActive" style="color: var(--primary);">0</div>
+                        <div class="stat-label">Active Bookings</div>
+                    </div>
+                </div>
+
+                <!-- Charts and Zones -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px;">
+                    <div class="glass" style="padding: 30px;">
+                        <h3 style="margin-bottom: 20px;">Weekly Booking Trends</h3>
+                        <canvas id="weeklyChart" style="max-height: 350px;"></canvas>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 20px;">Zone Availability</h3>
+                        <div id="zoneStatsGrid" style="display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Dynamic Zone Cards -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALL BOOKINGS -->
+            <div id="adminBookingsSection" class="tab-section" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2>Complete Booking Logs</h2>
+                    <button class="btn-primary" style="width: auto; padding: 10px 20px;" onclick="fetchAllBookings()"><i class="fas fa-sync"></i> Refresh</button>
+                </div>
+                <div class="glass table-container" style="padding: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Location</th>
+                                <th>Slot</th>
+                                <th>Vehicle</th>
+                                <th>Duration</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBookingsTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CANCELLATION REQUESTS -->
+            <div id="adminCancellationsSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px; color: var(--warning);">Pending Cancellation Requests</h2>
+                <div class="glass table-container" style="padding: 20px; border-left: 4px solid var(--warning);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User Details</th>
+                                <th>Location/Slot</th>
+                                <th>Vehicle No</th>
+                                <th>Paid</th>
+                                <th>Refund (50%)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cancellationTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- USERS MANAGEMENT -->
+            <div id="adminUsersSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">Registered Users</h2>
+                <div class="glass table-container" style="padding: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User Info</th>
+                                <th>Joined</th>
+                                <th>Total Bookings</th>
+                                <th>Total Spent</th>
+                                <th>Vehicles Used</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAYMENTS LOGS -->
+            <div id="adminPaymentsSection" class="tab-section" style="display: none;">
+                <h2 style="margin-bottom: 25px;">Transaction History</h2>
+                <div class="glass table-container" style="padding: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ref ID</th>
+                                <th>Date/Time</th>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>UPI Ref</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPaymentsTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

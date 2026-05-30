@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Parksmart Davanagere</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass">
+            <h1 class="auth-title">Parksmart Davanagere</h1>
+            
+            <div class="auth-toggle">
+                <button class="toggle-btn active" id="userLoginBtn" onclick="toggleAuthMode('user')">User Login</button>
+                <button class="toggle-btn" id="adminLoginBtn" onclick="toggleAuthMode('admin')">Admin Login</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-input" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                        <i class="far fa-eye" id="togglePassword" style="position: absolute; right: 15px; top: 15px; cursor: pointer; color: var(--text-muted);" onclick="togglePassVisibility()"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span id="btnText">Login</span>
+                </button>
+            </form>
+
+            <div class="auth-footer" id="registerLink">
+                Don't have an account? <a href="/register" class="auth-link">Register Now</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loginMode = 'user';
+
+        function toggleAuthMode(mode) {
+            loginMode = mode;
+            document.getElementById('userLoginBtn').classList.toggle('active', mode === 'user');
+            document.getElementById('adminLoginBtn').classList.toggle('active', mode === 'admin');
+            document.getElementById('registerLink').style.display = mode === 'user' ? 'block' : 'none';
+        }
+
+        function togglePassVisibility() {
+            const passInput = document.getElementById('password');
+            const icon = document.getElementById('togglePassword');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('btnText');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert(data.error || 'Login failed');
+                    btn.disabled = false;
+                    btnText.innerText = 'Login';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong. Please try again.');
+                btn.disabled = false;
+                btnText.innerText = 'Login';
+            }
+        }
+    </script>
+</body>
+</html>
